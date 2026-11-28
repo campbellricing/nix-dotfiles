@@ -6,6 +6,27 @@ let
   repo = "${config.home.homeDirectory}/nix-dotfiles";
   # ~/.config/<path>  ->  ~/nix-dotfiles/<path>  (edit in place, no rebuild)
   link = p: mkOutOfStoreSymlink "${repo}/${p}";
+
+  # nixpkgs' `codex` lags upstream (needed for gpt-6-astra support); grab
+  # upstream's prebuilt static musl binary instead of building from source.
+  # Since 0.156.0 codex's background server refuses to start unless it finds
+  # the full upstream package layout (codex-package.json, codex-path/rg,
+  # codex-resources/...) next to its own binary, else: "no complete local
+  # package" and it forces --no-daemon. Use upstream's "-package" release
+  # asset, which is exactly that tree, instead of a bare binary.
+  codex-latest = pkgs.stdenvNoCC.mkDerivation {
+    pname = "codex";
+    version = "0.169.0";
+    src = pkgs.fetchurl {
+      url = "https://github.com/openai/codex/releases/download/rust-v0.169.0/codex-package-x86_64-unknown-linux-musl.tar.gz";
+      hash = "sha256-O47QkRScxjpZBGufCUvPohzbTdoV7eRBzjabzuSnG6A=";
+    };
+    sourceRoot = ".";
+    installPhase = ''
+      mkdir -p $out
+      cp -r . $out/
+    '';
+  };
 in
 {
   home.username = "campbells";
@@ -352,6 +373,8 @@ in
     lazydocker        # TUI for the docker service enabled in configuration.nix
     qt6Packages.fcitx5-configtool # launcher / hidden-apps entry
     pkgs.postman
+    codex-latest      # OpenAI Codex CLI (`codex`), upstream binary (newer than nixpkgs)
+    inputs.ai-memory.packages.${pkgs.stdenv.hostPlatform.system}.default # `ai-memory` CLI
 
     # Icon theme: Papirus-Dark (set in gtk.iconTheme above) + breeze-icons for
     # the -symbolic names Papirus inherits but doesn't ship (Papirus-Dark

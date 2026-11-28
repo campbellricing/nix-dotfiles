@@ -327,6 +327,10 @@ in
   services.gvfs.enable = true;
   services.tumbler.enable = true;
 
+  # Persistent cross-agent memory server for Claude Code / Codex (MCP server,
+  # loopback-only, no secrets needed for the zero-LLM default).
+  services.ai-memory.enable = true;
+
   # Login: greetd + tuigreet — a console greeter that renders as text in the VT,
   # with no Wayland/X compositor of its own. SDDM's greeter needs a compositor
   # (weston needs atomic modesetting; kwin still glitched on this nouveau card),
