@@ -12,10 +12,13 @@ case "${1:-}" in
   *) exit 0 ;;
 esac
 
+# Use the bundled Codex app icon, independent of the current working directory.
+icon="$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/icon.png"
+
 # Keep notification failures from affecting the task or approval decision.
 /run/current-system/sw/bin/timeout 5 \
   /etc/profiles/per-user/campbells/bin/notify-send \
-  --app-name=Codex --icon=dialog-information --expire-time=10000 \
+  --app-name=Codex --icon="$icon" --expire-time=10000 \
   --hint=boolean:suppress-sound:true "$title" "$message" &
 popup_pid=$!
 /run/current-system/sw/bin/timeout 15 \
