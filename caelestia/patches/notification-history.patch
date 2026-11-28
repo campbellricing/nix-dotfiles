@@ -1,0 +1,188 @@
+--- a/services/Notifs.qml
++++ b/services/Notifs.qml
+@@ -21,4 +21,36 @@
+
+     property bool loaded
++
++    // Bound both the number of QObjects/timers and each application's history.
++    readonly property int historyLimit: 200
++    readonly property int perAppHistoryLimit: 50
++
++    function boundedHistory(notifications: var): var {
++        const counts = new Map();
++        return notifications.filter(n => {
++            if (n.closed)
++                return false;
++            const count = counts.get(n.appName) ?? 0;
++            counts.set(n.appName, count + 1);
++            return count < perAppHistoryLimit;
++        }).slice(0, historyLimit);
++    }
++
++    function dismissMany(notifications: var): void {
++        // Detach once before closing: individual closed/list changes otherwise
++        // repeatedly rebuild group models and start thousands of animations.
++        const removing = new Set(notifications);
++        root.list = root.list.filter(n => !removing.has(n));
++        for (const notif of notifications)
++            notif.close();
++    }
++
++    function clearAll(): void {
++        dismissMany(root.list.slice());
++    }
++
++    function clearApp(appName: string): void {
++        dismissMany(root.list.filter(n => n.appName === appName));
++    }
+
+     function hasFullscreen(): bool {
+@@ -99,5 +131,11 @@
+                 notification: notif
+             });
+-            root.list = [comp, ...root.list];
++            const all = [comp, ...root.list];
++            const kept = root.boundedHistory(all);
++            const retained = new Set(kept);
++            root.list = kept;
++            for (const old of all)
++                if (!retained.has(old))
++                    old.close();
+         }
+     }
+@@ -110,5 +148,8 @@
+         onLoaded: {
+             const data = JSON.parse(text());
+-            for (const notif of data) {
++            data.sort((a, b) => new Date(b.time) - new Date(a.time));
++            const restored = [];
++            // Trim before creating objects, including when upgrading old history.
++            for (const notif of root.boundedHistory(data)) {
+                 const properties = Object.assign({}, notif);
+
+@@ -118,8 +159,9 @@
+
+                 delete properties.id;
+-                root.list.push(notifComp.createObject(root, properties));
++                restored.push(notifComp.createObject(root, properties));
+             }
+-            root.list.sort((a, b) => b.time - a.time);
++            root.list = restored;
+             root.loaded = true;
++            saveTimer.restart();
+         }
+         onLoadFailed: err => {
+@@ -136,14 +178,10 @@
+         name: "clearNotifs"
+         description: "Clear all notifications"
+-        onPressed: {
+-            for (const notif of root.list.slice())
+-                notif.close();
+-        }
++        onPressed: root.clearAll()
+     }
+
+     IpcHandler {
+         function clear(): void {
+-            for (const notif of root.list.slice())
+-                notif.close();
++            root.clearAll();
+         }
+
+--- a/services/NotifData.qml
++++ b/services/NotifData.qml
+@@ -14,4 +14,5 @@
+     property bool popup
+     property bool closed
++    property bool disposing: false
+     property var locks: new Set()
+
+@@ -209,7 +210,14 @@
+
+     function close(): void {
++        if (disposing)
++            return;
+         closed = true;
+-        if (locks.size === 0 && Notifs.list.includes(this)) {
+-            Notifs.list = Notifs.list.filter(n => n !== this);
++        popup = false;
++        if (locks.size === 0 && !disposing) {
++            // Bulk removal already detached us. Still dismiss the D-Bus
++            // notification and destroy the object once its delegates unlock.
++            disposing = true;
++            if (Notifs.list.includes(this))
++                Notifs.list = Notifs.list.filter(n => n !== this);
+             notification?.dismiss();
+             destroy();
+--- a/modules/sidebar/NotifDock.qml
++++ b/modules/sidebar/NotifDock.qml
+@@ -145,30 +145,4 @@
+     }
+
+-    Timer {
+-        id: clearTimer
+-
+-        repeat: true
+-        triggeredOnStart: true
+-        interval: Math.max(15, Math.min(80, 69.8 - 12.3 * Math.log(Notifs.notClosed.length)))
+-        onTriggered: {
+-            const first = Notifs.notClosed[0];
+-            if (!first) {
+-                stop();
+-                return;
+-            }
+-
+-            const appName = first.appName;
+-            let cleared = 0;
+-            for (const n of Notifs.notClosed.filter(n => n.appName === appName)) {
+-                n.close();
+-                cleared++;
+-                if (cleared > 30) {
+-                    interval = 5;
+-                    return;
+-                }
+-            }
+-        }
+-    }
+-
+     Loader {
+         asynchronous: true
+@@ -186,5 +160,5 @@
+             icon: "clear_all"
+             font: Tokens.font.icon.large
+-            onClicked: clearTimer.start()
++            onClicked: Notifs.clearAll()
+
+             Elevation {
+--- a/modules/sidebar/NotifDockList.qml
++++ b/modules/sidebar/NotifDockList.qml
+@@ -58,5 +58,5 @@
+
+             function closeAll(): void {
+-                clearTimer.start();
++                Notifs.clearApp(modelData);
+             }
+
+@@ -99,22 +99,4 @@
+             }
+
+-            Timer {
+-                id: clearTimer
+-
+-                interval: 15
+-                repeat: true
+-                triggeredOnStart: true
+-                onTriggered: {
+-                    const notifs = Notifs.notClosed.filter(n => n.appName === notif.modelData);
+-                    if (notifs.length === 0) {
+-                        stop();
+-                        return;
+-                    }
+-
+-                    for (const n of notifs.slice(0, 30))
+-                        n.close();
+-                }
+-            }
+-
+             NotifGroup {
+                 id: notifInner

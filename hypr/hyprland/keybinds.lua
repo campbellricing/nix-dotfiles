@@ -36,7 +36,7 @@ hl.bind(vars.kbMediaStopKey, hl.dsp.global("caelestia:mediaStop"), { locked = tr
 
 -- Kill/restart
 -- hl.bind(vars.kbShellKill, hl.dsp.exec_cmd("qs -c caelestia kill"), { release = true })
-hl.bind(vars.kbShellRestart, hl.dsp.exec_cmd("qs -c caelestia kill; sleep .1; caelestia shell -d"), { release = true })
+hl.bind(vars.kbShellRestart, hl.dsp.exec_cmd("bash ~/.config/hypr/hyprland/restart-shell.sh"), { release = true })
 
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0

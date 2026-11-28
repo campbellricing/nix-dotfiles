@@ -50,6 +50,10 @@ in
     # lines) plus one vendored file for the interaction rework.
     package = inputs.caelestia-shell.packages.${pkgs.stdenv.hostPlatform.system}.with-cli.overrideAttrs (o: {
       postPatch = (o.postPatch or "") + ''
+        # Bound notification history and detach bulk clears in one model update.
+        # Fail on upstream drift instead of silently dropping the fix.
+        patch -p1 --fuzz=0 < ${./caelestia/patches/notification-history.patch}
+
         # --- click-to-open everything, nothing on hover (vendored file) ---
         # modules/drawers/Interactions.qml: every panel / popout (dashboard,
         # OSD, utilities, launcher, sidebar, bar popouts) opens on CLICK in its

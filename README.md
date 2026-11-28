@@ -248,6 +248,16 @@ effect immediately (`hyprctl reload` for Hyprland; new shell for fish/foot;
 `prefix r` for tmux) — no rebuild needed. `bootstrap.lua`, all `*.nix`, and
 package changes need a rebuild.
 
+Caelestia notification history keeps the newest 50 entries per application,
+up to 200 total. The package patch in
+`caelestia/patches/notification-history.patch` applies the limits before loading
+saved history and removes bulk clears in one model update. This prevents large
+Claude Code notification backlogs from stalling the shell.
+
+`Ctrl + Super + Alt + R` runs `hypr/hyprland/restart-shell.sh`. It sends TERM
+directly to this user's Caelestia process, waits up to two seconds, then uses
+KILL if needed before relaunching. It works even when shell IPC is frozen.
+
 Files the flake deliberately does **not** track (they're runtime state or
 machine-local): `hypr/scheme/current.lua`, `fish/fish_variables`,
 `fish/fish_history`, `tmux/plugins/`, `yazi/{flavors,plugins}/`,
