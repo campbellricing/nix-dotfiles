@@ -114,6 +114,14 @@ in
     { from = 3000; to = 3010; }
   ];
 
+  # Tailscale: so the Herdr phone app can reach this machine from outside the LAN.
+  # trustedInterfaces so the firewall rules above don't block Herdr over tailscale0.
+  services.tailscale.enable = true;
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
+  # SSH server: Herdr connects to this machine over SSH (port 22).
+  services.openssh.enable = true;
+
   # Set your time zone.
   time.timeZone = "Asia/Ho_Chi_Minh";
   i18n.defaultLocale = "en_US.UTF-8";
@@ -314,6 +322,18 @@ in
   # (Mason LSP/formatter downloads, pnpm's @biomejs/cli-linux-x64, etc.) that
   # would otherwise fail with "cannot run dynamically linked executable".
   programs.nix-ld.enable = true;
+  # Runtime libs for prebuilt native GUI binaries (e.g. herdr-app) running
+  # under nix-ld: winit/wgpu-style apps need xcb/X11, Wayland and Vulkan.
+  programs.nix-ld.libraries = with pkgs; [
+    xorg.libxcb
+    xorg.libX11
+    xorg.libXcursor
+    xorg.libXi
+    xorg.libXrandr
+    libxkbcommon
+    wayland
+    vulkan-loader
+  ];
 
   programs.hyprland.enable = true;
   xdg.portal.enable = true;

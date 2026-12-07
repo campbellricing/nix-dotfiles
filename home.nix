@@ -340,7 +340,26 @@ in
         NoDisplay=true
         Name=${lib.removeSuffix ".desktop" (baseNameOf name)}
       '';
-    });
+    }) // {
+    # herdr-app (installed by its own vendor installer, not Nix) ships its own
+    # .desktop pointing straight at the binary; same shadowing trick as above
+    # to force it onto lavapipe. nouveau's NVK Vulkan driver renders GPUI's
+    # icon/glyph textures as blank boxes; lavapipe (software Vulkan) doesn't
+    # have the bug. shortcut: herdr-app's self-updater may rewrite its own
+    # copy of this file; `home-manager switch` reasserts ours. Drop this once
+    # NVK fixes that render path.
+    "applications/herdr-app.desktop".text = ''
+      [Desktop Entry]
+      Type=Application
+      Name=Herdr
+      Comment=Terminals and coding agents that keep running
+      Exec=env VK_ICD_FILENAMES=/run/opengl-driver/share/vulkan/icd.d/lvp_icd.x86_64.json ${config.home.homeDirectory}/.local/bin/herdr-app
+      Icon=herdr-app
+      Terminal=false
+      Categories=Development;
+      StartupWMClass=herdr-app
+    '';
+  };
 
   home.packages = with pkgs; [
     # browsers / terminals / file managers (referenced by hypr keybinds)
@@ -372,6 +391,7 @@ in
     starship
     fastfetch
     eza bat fd ripgrep fzf zoxide direnv fnm
+    herdr             # agent multiplexer (keeps Claude Code/Codex/etc sessions alive in background)
     btop              # `caelestia toggle sysmon` / rules.lua special:sysmon
     tuxedo            # keyboard-driven TUI/CLI for todo.txt (`tuxedo`)
     lazydocker        # TUI for the docker service enabled in configuration.nix

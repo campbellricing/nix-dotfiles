@@ -101,11 +101,23 @@ hl.bind(vars.kbMoveWinRightArrow, hl.dsp.window.move({ direction = "right" }))
 hl.bind(vars.kbMoveWinUpArrow, hl.dsp.window.move({ direction = "up" }))
 hl.bind(vars.kbMoveWinDownArrow, hl.dsp.window.move({ direction = "down" }))
 
--- Vim-style arrow emulation: forward a plain arrow keypress to the focused app
-hl.bind(vars.kbArrowLeft, hl.dsp.send_shortcut({ mods = "", key = "left" }), { repeating = true })
-hl.bind(vars.kbArrowDown, hl.dsp.send_shortcut({ mods = "", key = "down" }), { repeating = true })
-hl.bind(vars.kbArrowUp, hl.dsp.send_shortcut({ mods = "", key = "up" }), { repeating = true })
-hl.bind(vars.kbArrowRight, hl.dsp.send_shortcut({ mods = "", key = "right" }), { repeating = true })
+-- Vim-style arrow emulation: forward a plain arrow keypress to the focused app.
+-- Apps with their own native Alt+HJKL bindings (e.g. herdr) get the raw keypress instead.
+local function arrow_emulation(key)
+	return function()
+		local win = hl.get_active_window()
+		if win and win.class == "herdr-app" then
+			hl.dispatch(hl.dsp.pass({ window = win }))
+		else
+			hl.dispatch(hl.dsp.send_shortcut({ mods = "", key = key }))
+		end
+	end
+end
+
+hl.bind(vars.kbArrowLeft, arrow_emulation("left"), { repeating = true })
+hl.bind(vars.kbArrowDown, arrow_emulation("down"), { repeating = true })
+hl.bind(vars.kbArrowUp, arrow_emulation("up"), { repeating = true })
+hl.bind(vars.kbArrowRight, arrow_emulation("right"), { repeating = true })
 
 hl.bind(vars.kbShrinkWinX, fn.resize_active_window(-8, 0), { repeating = true })
 hl.bind(vars.kbGrowWinX, fn.resize_active_window(8, 0), { repeating = true })
