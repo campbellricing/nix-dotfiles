@@ -142,6 +142,7 @@ return {
 	kbFileExplorer = "ALT + SHIFT + E", -- open file explorer
 	kbYazi = "ALT + E", -- open yazi (terminal file manager)
 	kbNotes = "SUPER + SHIFT + Z", -- open tuxedo (todo.txt TUI) in ~/Workspaces/notes
+	kbHerdr = "SUPER + SHIFT + R", -- open herdr-app
 
 	-- Utilities
 	kbScreenshotFreeze = "ALT + SHIFT + S", -- take a screenshot (frozen screen)

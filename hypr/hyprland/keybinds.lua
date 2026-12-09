@@ -172,6 +172,7 @@ hl.bind(vars.kbBrowser, hl.dsp.exec_cmd(vars.browser))
 hl.bind(vars.kbFileExplorer, hl.dsp.exec_cmd(vars.fileExplorer))
 hl.bind(vars.kbYazi, hl.dsp.exec_cmd("foot --app-id yazi -e yazi"))
 hl.bind(vars.kbNotes, hl.dsp.exec_cmd("foot --app-id tuxedo -D /home/campbells/Workspaces/notes -e tuxedo"))
+hl.bind(vars.kbHerdr, hl.dsp.exec_cmd("env VK_ICD_FILENAMES=/run/opengl-driver/share/vulkan/icd.d/lvp_icd.x86_64.json ~/.local/bin/herdr-app"))
 -- hl.bind("CTRL + ALT + V", hl.dsp.exec_cmd(vars.audioSettings))
 
 -- Utilities
