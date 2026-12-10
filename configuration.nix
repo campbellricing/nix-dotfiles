@@ -395,6 +395,19 @@ in
     wineWowPackages.stable  # Wine with both 32-bit and 64-bit support
     winetricks
   ];
+  # The flake's Claude 2.1.245 predates native OSC 7501 status reporting
+  # (added in 2.1.295), so Herdr cannot show it as an agent. Pin upstream's
+  # stable release while retaining nixpkgs' wrapper, libraries and sandbox tools.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      claude-code = prev.claude-code.override {
+        manifest = {
+          version = "2.1.332";
+          platforms.linux-x64.checksum = "a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026";
+        };
+      };
+    })
+  ];
   environment.variables.EDITOR = "nvim";
   environment.variables.VISUAL = "nvim";
 

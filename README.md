@@ -275,6 +275,14 @@ custom `tmux-prefix` mod, themes, keyboard shortcuts, and app preferences.
 app is installed with its vendor installer; Home Manager manages these
 custom files and leaves the bundled mods and runtime state to Herdr.
 
+Claude Code needs version 2.1.295 or newer to report agent status to Herdr
+through OSC 7501. Older versions can show a Claude tab title and context
+bars but never appear on the engineering floor. `configuration.nix` pins
+Claude 2.1.332 using the upstream stable manifest checksum and nixpkgs'
+existing package wrapper. Restart Claude after upgrading; existing processes
+keep running the old version. The Pixel HQ status line supplies usage bars,
+not the agent-status reports.
+
 Apply them with the normal `nixos-rebuild switch` workflow. Home Manager
 backs up existing configuration paths as `.hmbak` before linking the repo.
 On a fresh installation, select Pixel HQ in Herdr's layout picker (or run
