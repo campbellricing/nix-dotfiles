@@ -14,3 +14,28 @@ tmux/plugins/
 yazi/flavors/
 yazi/plugins/
 nvim/.luarc.json
+
+# Herdr generates these inside writable custom mod directories.
+herdr-app/**/gpui-kit.d.ts
+herdr-app/**/herdr.d.ts
+herdr-app/**/__pycache__/
+herdr-app/**/*.pyc
+herdr-app/**/*.error
+herdr-app/**/*.before-*
+herdr-app/**/*.hmbak
+# Keep app-owned state out of configuration snapshots.
+herdr-app/data/
+herdr-app/frame/
+herdr-app/icons/
+herdr-app/layouts/.state/
+herdr-app/shared.json
+herdr-app/view.json
+herdr-app/window*.json
+herdr-app/installed.json
+herdr-app/seen.json
+herdr-app/update-notes*
+herdr-app/*.sock
+herdr-app/AGENTS.md
+herdr/session.json
+herdr/*.log
+herdr/release-notes.json

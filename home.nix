@@ -165,6 +165,16 @@ in
     # --- terminal stack (verbatim from arch-dotfiles) ---
     "fish".source         = link "fish";
     "foot".source         = link "foot";
+    # Herdr owns its runtime files and bundled mods. Link only our config
+    # and custom assets, leaving its config directory writable for updates.
+    "herdr/config.toml".source = link "herdr/config.toml";
+    "herdr-app/keys.json".source = link "herdr-app/keys.json";
+    "herdr-app/settings.json".source = link "herdr-app/settings.json";
+    "herdr-app/pond-agents.json".source = link "herdr-app/pond-agents.json";
+    "herdr-app/layouts/pixel-hq.json".source = link "herdr-app/layouts/pixel-hq.json";
+    "herdr-app/layouts/pixel-hq.svg".source = link "herdr-app/layouts/pixel-hq.svg";
+    "herdr-app/layouts/terminals-edited.json".source = link "herdr-app/layouts/terminals-edited.json";
+    "herdr-app/themes".source = link "herdr-app/themes";
     # tmux.conf is COPIED into the store (not an out-of-store symlink like the
     # rest). An out-of-store link here self-references: ~/.config/tmux/tmux.conf
     # -> ~/nix-dotfiles/tmux/tmux.conf, and since every entry under ~/.config/tmux
@@ -201,7 +211,11 @@ in
     # Notification sounds, shared across tools (currently: Claude Code hooks,
     # see claude/notify-sound.sh).
     "sounds".source = link "sounds";
-  };
+  } // lib.genAttrs
+    (map (name: "herdr-app/mods/${name}")
+      (lib.attrNames (lib.filterAttrs (_: type: type == "directory")
+        (builtins.readDir ./herdr-app/mods))))
+    (path: { source = link path; });
 
   # "Terminals follow the color scheme" — ported from arch-dotfiles
   # systemd/user/caelestia-term-scheme.{path,service}. Dark-mode only, tmux-safe.

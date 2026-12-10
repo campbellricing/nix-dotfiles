@@ -267,6 +267,32 @@ machine-local): `hypr/scheme/current.lua`, `fish/fish_variables`,
 
 ## Daily use
 
+### Herdr customizations
+
+`herdr-app/` contains the Pixel HQ layout and its `company-*` mods, the
+custom `tmux-prefix` mod, themes, keyboard shortcuts, and app preferences.
+`herdr/config.toml` holds the separate Herdr TUI preferences. The desktop
+app is installed with its vendor installer; Home Manager manages these
+custom files and leaves the bundled mods and runtime state to Herdr.
+
+Apply them with the normal `nixos-rebuild switch` workflow. Home Manager
+backs up existing configuration paths as `.hmbak` before linking the repo.
+On a fresh installation, select Pixel HQ in Herdr's layout picker (or run
+`herdr-app do layout.switch --name pixel-hq`); the active layout is session
+state and is not committed. The saved `terminals-edited` layout is also kept.
+
+`Ctrl+S` opens the custom prefix menu. Prefix then `c` appends a terminal
+tab at the far right and selects it; the other custom pane, panel, and
+workspace bindings live in `herdr-app/mods/tmux-prefix/main.js`.
+
+Custom mod folders are writable repo links, so code edits apply live.
+Herdr regenerates their ignored type definitions. Sessions, window positions,
+layout click state, caches, and connection credentials are not tracked.
+If Herdr saves a preference by replacing a file instead of following its
+symlink, copy that file back into the repo before committing and reapply
+Home Manager to restore the link. Pixel HQ's own updater can also change
+its custom mods; review those changes before committing them.
+
 ```sh
 git add -A                                     # the flake only sees tracked/staged files
 sudo nixos-rebuild switch --flake ~/nix-dotfiles#nixos
